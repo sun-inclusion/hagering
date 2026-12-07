@@ -117,8 +117,8 @@ const STAGE_HAIR_EVOLUTION = [
 const ONOMATOPOEIA = ['バチコーン!!', 'スカッ!!', 'ズシャア!!', 'ドゴォォン!!', 'ツルピカッ!!'];
 
 export default function HageringGame() {
-  const [screen, setScreen] = useState<'TITLE' | 'PLAY' | 'RESULT' | 'PHOTO_SURPRISE'>('TITLE');
-  const [mode, setMode] = useState<'STORY' | 'ENDLESS'>('STORY');
+  const [screen, setScreen] = useState('TITLE');
+  const [mode, setMode] = useState('STORY');
   const [chapterIdx, setChapterIdx] = useState(0);
   const [stageNum, setStageNum] = useState(1);
   const [unlockedStage, setUnlockedStage] = useState(1);
@@ -135,24 +135,24 @@ export default function HageringGame() {
   const [resultInfo, setResultInfo] = useState({ clear: false, msg: '', bonus: 0, justBrake: false });
   const [endlessWave, setEndlessWave] = useState(1);
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const canvasRef = useRef(null);
+  const audioCtxRef = useRef(null);
 
   const gameRef = useRef({
     width: 360,
     height: 640,
     tick: 0,
-    stone: { x: 180, y: 520, vx: 0, vy: 0, r: 23, state: 'READY', angle: 0, trail: [] as { x: number; y: number; alpha: number }[] },
+    stone: { x: 180, y: 520, vx: 0, vy: 0, r: 23, state: 'READY', angle: 0, trail: [] },
     house: { x: 180, y: 130, baseX: 180, r: 58, moveRange: 0, moveSpeed: 0 },
-    obstacles: [] as any[],
-    gimmicks: [] as any[],
-    particles: [] as any[],
-    confetti: [] as any[],
-    comicEffects: [] as any[],
+    obstacles: [],
+    gimmicks: [],
+    particles: [],
+    confetti: [],
+    comicEffects: [],
     speedLinesTimer: 0,
-    dragStart: null as { x: number; y: number } | null,
-    dragCurrent: null as { x: number; y: number } | null,
-    lastBrushPos: null as { x: number; y: number } | null,
+    dragStart: null,
+    dragCurrent: null,
+    lastBrushPos: null,
     isBraking: false,
     usedBrakeInHouse: false,
     shake: 0,
@@ -164,7 +164,7 @@ export default function HageringGame() {
     shotsLeft: 3,
     chapterIdx: 0,
     stageNum: 1,
-    mode: 'STORY' as 'STORY' | 'ENDLESS',
+    mode: 'STORY',
     endlessWave: 1,
     soundOn: true,
   });
@@ -193,11 +193,11 @@ export default function HageringGame() {
     }
   }, []);
 
-  const playSound = (type: string) => {
+  const playSound = (type) => {
     if (!gameRef.current.soundOn) return;
     try {
       if (!audioCtxRef.current) {
-        const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtxRef.current = new AudioContext();
       }
       const ctx = audioCtxRef.current;
@@ -278,7 +278,7 @@ export default function HageringGame() {
     } catch (e) {}
   };
 
-  const setupStage = (cIdx: number, sNum: number, gameMode: 'STORY' | 'ENDLESS' = 'STORY', wave = 1) => {
+  const setupStage = (cIdx, sNum, gameMode = 'STORY', wave = 1) => {
     const g = gameRef.current;
     const w = window.innerWidth > 480 ? 420 : window.innerWidth;
     const h = window.innerHeight;
@@ -305,7 +305,7 @@ export default function HageringGame() {
       moveSpeed,
     };
 
-    const gimmicks: any[] = [];
+    const gimmicks = [];
     if (levelFactor >= 2) {
       gimmicks.push({
         type: 'ACCEL',
@@ -333,7 +333,7 @@ export default function HageringGame() {
     }
     g.gimmicks = gimmicks;
 
-    const obsList: any[] = [];
+    const obsList = [];
     const chap = CHAPTERS[cIdx];
     const count = gameMode === 'ENDLESS' ? Math.min(16, 5 + wave) : 4 + cIdx + sNum;
     const targetQuota = gameMode === 'ENDLESS' ? Math.min(4, 1 + Math.floor(wave / 2)) : Math.min(3, 1 + Math.floor((cIdx + sNum) / 3));
@@ -390,7 +390,7 @@ export default function HageringGame() {
     if (gameMode === 'ENDLESS' && wave === 1) setScore(0);
   };
 
-  const startStoryStage = (cIdx: number, sNum: number) => {
+  const startStoryStage = (cIdx, sNum) => {
     setMode('STORY');
     setChapterIdx(cIdx);
     setStageNum(sNum);
@@ -417,7 +417,7 @@ export default function HageringGame() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let animId: number;
+    let animId;
 
     const handleResize = () => {
       const w = window.innerWidth > 480 ? 420 : window.innerWidth;
@@ -431,7 +431,7 @@ export default function HageringGame() {
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    const spawnParticles = (x: number, y: number, color: string, count = 16) => {
+    const spawnParticles = (x, y, color, count = 16) => {
       const g = gameRef.current;
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
@@ -448,7 +448,7 @@ export default function HageringGame() {
       }
     };
 
-    const spawnConfetti = (x: number, y: number, count = 45) => {
+    const spawnConfetti = (x, y, count = 45) => {
       const g = gameRef.current;
       const colors = ['#facc15', '#f43f5e', '#38bdf8', '#4ade80', '#a855f7'];
       for (let i = 0; i < count; i++) {
@@ -467,7 +467,7 @@ export default function HageringGame() {
       }
     };
 
-    const addComicEffect = (x: number, y: number, text: string, subText: string, color = '#fde047') => {
+    const addComicEffect = (x, y, text, subText, color = '#fde047') => {
       gameRef.current.comicEffects.push({
         x,
         y,
@@ -526,7 +526,6 @@ export default function HageringGame() {
         st.vy *= currentFriction;
         st.angle += Math.hypot(st.vx, st.vy) * 0.045;
 
-        // サークル内でブレーキを使ったかを記録（神業ピタ止めボーナス用）
         const distToHouseNow = Math.hypot(st.x - g.house.x, st.y - g.house.y);
         if (g.isBraking && distToHouseNow <= g.house.r + st.r * 0.35) {
           g.usedBrakeInHouse = true;
@@ -856,7 +855,7 @@ export default function HageringGame() {
     };
   }, [screen, unlockedStage, bestScore]);
 
-  const getPos = (e: any) => {
+  const getPos = (e) => {
     if (!canvasRef.current) return { x: 0, y: 0 };
     const rect = canvasRef.current.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -864,7 +863,7 @@ export default function HageringGame() {
     return { x: clientX - rect.left, y: clientY - rect.top };
   };
 
-  const onPointerDown = (e: any) => {
+  const onPointerDown = (e) => {
     const g = gameRef.current;
     const pos = getPos(e);
     if (g.stone.state === 'READY') {
@@ -876,7 +875,7 @@ export default function HageringGame() {
     }
   };
 
-  const onPointerMove = (e: any) => {
+  const onPointerMove = (e) => {
     const g = gameRef.current;
     const pos = getPos(e);
     if (g.stone.state === 'READY' && g.dragStart) {
@@ -1350,7 +1349,6 @@ export default function HageringGame() {
                 <button
                   onClick={() => {
                     if (stageNum === 5) {
-                      // 章ボス撃破時は「実写増毛オヤジがドン！」へ突入
                       playSound('don');
                       setScreen('PHOTO_SURPRISE');
                     } else {
@@ -1469,7 +1467,7 @@ export default function HageringGame() {
   );
 }
 
-const styles: { [key: string]: React.CSSProperties } = {
+const styles = {
   pageBg: {
     minHeight: '100vh',
     width: '100%',

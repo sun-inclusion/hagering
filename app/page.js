@@ -203,21 +203,36 @@ export default function HageringGame() {
       const ctx = audioCtxRef.current;
       if (ctx.state === 'suspended') ctx.resume();
 
+      const now = ctx.currentTime;
+      if (type === 'dedeen') {
+        // 衝撃の「デ・デ・デ・デーーーン！！」演出音
+        const notes = [
+          { freq: 110, time: 0, dur: 0.12 },
+          { freq: 110, time: 0.13, dur: 0.12 },
+          { freq: 130.81, time: 0.26, dur: 0.12 },
+          { freq: 146.83, time: 0.40, dur: 0.65 },
+        ];
+        notes.forEach((n) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(n.freq, now + n.time);
+          g.gain.setValueAtTime(0.32, now + n.time);
+          g.gain.exponentialRampToValueAtTime(0.01, now + n.time + n.dur);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now + n.time);
+          o.stop(now + n.time + n.dur);
+        });
+        return;
+      }
+
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
       gain.connect(ctx.destination);
 
-      const now = ctx.currentTime;
-      if (type === 'don') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.34);
-        gain.gain.setValueAtTime(0.55, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.35);
-      } else if (type === 'shoot') {
+      if (type === 'shoot') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(190, now);
         osc.frequency.exponentialRampToValueAtTime(580, now + 0.18);
@@ -676,19 +691,26 @@ export default function HageringGame() {
                   setBestScore(g.score);
                   localStorage.setItem('hagering_best', String(g.score));
                 }
-                setResultInfo({
-                  clear: true,
-                  msg: g.usedBrakeInHouse
-                    ? '✨神業ピタ止め炸裂！完璧なブレーキ制御や！'
-                    : distToHouse < 20
-                    ? 'ど真ん中！神業ツルピカショット！'
-                    : '標的撃破＆見事ハウスイン！',
-                  bonus: centerBonus,
-                  justBrake: g.usedBrakeInHouse,
-                });
-                setScreen('RESULT');
+
+                if (g.stageNum === 5) {
+                  // 💥 章ボス撃破時はボタンを挟まず直接「デデーン！」と実写オヤジが飛び出す！
+                  playSound('dedeen');
+                  setScreen('PHOTO_SURPRISE');
+                } else {
+                  setResultInfo({
+                    clear: true,
+                    msg: g.usedBrakeInHouse
+                      ? '✨神業ピタ止め炸裂！完璧なブレーキ制御や！'
+                      : distToHouse < 20
+                      ? 'ど真ん中！神業ツルピカショット！'
+                      : '標的撃破＆見事ハウスイン！',
+                    bonus: centerBonus,
+                    justBrake: g.usedBrakeInHouse,
+                  });
+                  setScreen('RESULT');
+                }
               }
-            }, 1100);
+            }, 950);
           } else {
             if (inHouse && remainTargets > 0) {
               playSound('reject');
@@ -982,33 +1004,53 @@ export default function HageringGame() {
   return (
     <div style={styles.pageBg}>
       <style>{`
-        @keyframes photo-slam-hage {
-          0% { transform: scale(2.0) rotate(-3deg); opacity: 0; }
-          60% { transform: scale(0.95) rotate(1deg); opacity: 1; }
-          80% { transform: scale(1.02) rotate(-0.5deg); opacity: 1; }
+        @keyframes photo-dedeen-slam {
+          0% { transform: scale(2.8) rotate(-6deg); opacity: 0; }
+          45% { transform: scale(0.92) rotate(2deg); opacity: 1; }
+          65% { transform: scale(1.06) rotate(-1.5deg); opacity: 1; }
+          82% { transform: scale(0.98) rotate(0.5deg); opacity: 1; }
           100% { transform: scale(1) rotate(0deg); opacity: 1; }
         }
-        .animate-photo-slam-hage {
-          animation: photo-slam-hage 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        @keyframes flash-burst {
+          0% { opacity: 0.95; }
+          100% { opacity: 0; }
+        }
+        .animate-photo-dedeen {
+          animation: photo-dedeen-slam 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-screen-flash {
+          animation: flash-burst 0.5s ease-out forwards;
         }
       `}</style>
 
-      {/* 📸 章クリア後サプライズ：実写増毛オヤジがドン！と飛び出す画面 */}
+      {/* 💥 章クリア直撃サプライズ：デデーン！と実写増毛オヤジが飛び出す画面 */}
       {screen === 'PHOTO_SURPRISE' && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+            backgroundColor: 'rgba(15, 23, 42, 0.90)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '14px',
           }}
         >
+          {/* 出現瞬間の白フラッシュ */}
           <div
-            className="animate-photo-slam-hage"
+            className="animate-screen-flash"
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: '#fef08a',
+              pointerEvents: 'none',
+              zIndex: 65,
+            }}
+          />
+
+          <div
+            className="animate-photo-dedeen"
             style={{
               width: '100%',
               maxWidth: '400px',
@@ -1016,7 +1058,7 @@ export default function HageringGame() {
               borderRadius: '24px',
               border: '4px solid #f59e0b',
               overflow: 'hidden',
-              boxShadow: '0 14px 36px rgba(0,0,0,0.6)',
+              boxShadow: '0 16px 40px rgba(0,0,0,0.75)',
             }}
           >
             <div
@@ -1039,7 +1081,7 @@ export default function HageringGame() {
                   marginBottom: '4px',
                 }}
               >
-                {currentChap.shortName} 完全制覇ブロマイド
+                🎊 {currentChap.shortName} 完全制覇！（獲得 {score.toLocaleString()}pt）
               </div>
               <div style={{ fontSize: '17px', fontWeight: '900' }}>{currentChap.photoTitle}</div>
             </div>
@@ -1053,7 +1095,7 @@ export default function HageringGame() {
                   borderRadius: '14px',
                   overflow: 'hidden',
                   border: '3px solid #ffffff',
-                  boxShadow: '0 6px 18px rgba(0,0,0,0.25)',
+                  boxShadow: '0 6px 18px rgba(0,0,0,0.28)',
                   backgroundColor: '#1e293b',
                 }}
               >
@@ -1069,16 +1111,29 @@ export default function HageringGame() {
                     left: '8px',
                     backgroundColor: '#dc2626',
                     color: '#ffffff',
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: '900',
-                    padding: '3px 10px',
+                    padding: '3px 11px',
                     borderRadius: '999px',
-                    transform: 'rotate(-4deg)',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+                    transform: 'rotate(-5deg)',
+                    boxShadow: '0 3px 8px rgba(0,0,0,0.35)',
                   }}
                 >
-                  増毛進化!!
+                  デデーン!! 増毛進化!!
                 </span>
+              </div>
+
+              {/* AI生成注釈 */}
+              <div
+                style={{
+                  fontSize: '9px',
+                  color: '#64748b',
+                  textAlign: 'right',
+                  marginTop: '4px',
+                  paddingRight: '2px',
+                }}
+              >
+                ※この画像はAIが生成した架空の人物です
               </div>
 
               <p
@@ -1087,7 +1142,7 @@ export default function HageringGame() {
                   fontWeight: 'bold',
                   color: '#1e293b',
                   lineHeight: '1.5',
-                  margin: '10px 4px 8px',
+                  margin: '6px 4px 8px',
                   textAlign: 'center',
                 }}
               >
@@ -1272,12 +1327,12 @@ export default function HageringGame() {
                     </button>
                     <button
                       onClick={() => {
-                        playSound('don');
+                        playSound('dedeen');
                         setScreen('PHOTO_SURPRISE');
                       }}
                       style={{ ...styles.debugAllClearBtn, flex: 1, backgroundColor: '#15803d' }}
                     >
-                      📸実写ドン確認
+                      💥デデーン確認
                     </button>
                   </div>
                 </div>
@@ -1347,17 +1402,10 @@ export default function HageringGame() {
 
               {resultInfo.clear && (
                 <button
-                  onClick={() => {
-                    if (stageNum === 5) {
-                      playSound('don');
-                      setScreen('PHOTO_SURPRISE');
-                    } else {
-                      startStoryStage(chapterIdx, stageNum + 1);
-                    }
-                  }}
+                  onClick={() => startStoryStage(chapterIdx, stageNum + 1)}
                   style={styles.startOrangeBtn}
                 >
-                  {stageNum === 5 ? '📸 増毛の奇跡（実写）を見る！ →' : '次のステージへ進む！ →'}
+                  次のステージへ進む！ →
                 </button>
               )}
 

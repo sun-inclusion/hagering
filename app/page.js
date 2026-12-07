@@ -27,6 +27,10 @@ const CHAPTERS = [
     gridColor: 'rgba(59, 130, 246, 0.15)',
     obstacles: ['DUCK', 'BUCKET', 'SOAP'],
     friction: 0.985,
+    photoUrl: '/images/hage-chap1.jpg',
+    photoTitle: '📸 第1章制覇：銭湯の湯上がり後光神！',
+    photoCaption: '番台のカツラ大王を撃破！富士山の湯気と後光を背負い、まずは頭皮の毛穴が完全に目覚めたで！',
+    nextTeaser: '次章予告：湯冷めする前に、戦場は朝の『満員電車』へ突入する…！',
   },
   {
     id: 2,
@@ -41,6 +45,10 @@ const CHAPTERS = [
     gridColor: 'rgba(100, 116, 139, 0.15)',
     obstacles: ['BAG', 'STRAP', 'SLEEPER'],
     friction: 0.982,
+    photoUrl: '/images/hage-chap2.jpg',
+    photoTitle: '📸 第2章制覇：限界突破バーコード疾風伝！',
+    photoCaption: '車内の冷房風を味方につけ、側頭部の毛髪が奇跡の横流しバーコードへと進化した！！',
+    nextTeaser: '次章予告：通勤ラッシュを制したおやじ、ついに『ブラック企業の社長室』へ殴り込み…！',
   },
   {
     id: 3,
@@ -55,6 +63,10 @@ const CHAPTERS = [
     gridColor: 'rgba(147, 51, 234, 0.14)',
     obstacles: ['BILL', 'DOCS', 'BOSS_MAN'],
     friction: 0.980,
+    photoUrl: '/images/hage-chap3.jpg',
+    photoTitle: '📸 第3章制覇：漆黒リーゼント社長爆誕！',
+    photoCaption: '下剋上完了！社長の椅子とともに、気合と根性でブチ上がった極厚リーゼントを手に入れたで！',
+    nextTeaser: '次章予告：莫大な役員報酬を手にした社長おやじ、夜の『銀座高級クラブ』へ降臨…！',
   },
   {
     id: 4,
@@ -69,6 +81,10 @@ const CHAPTERS = [
     gridColor: 'rgba(217, 119, 6, 0.15)',
     obstacles: ['CHAMPAGNE', 'MONEY', 'HOST'],
     friction: 0.988,
+    photoUrl: '/images/hage-chap4.jpg',
+    photoTitle: '📸 第4章制覇：銀座No.1金髪VIPホスト降臨！',
+    photoCaption: 'もはや誰だか分からないサラサラ金髪ロング！銀座のネオンより眩しい男になったで！',
+    nextTeaser: '最終章予告：地球上のすべてを手に入れた男は、ついに『宇宙ステーション』へと旅立つ…！',
   },
   {
     id: 5,
@@ -83,14 +99,26 @@ const CHAPTERS = [
     gridColor: 'rgba(79, 70, 229, 0.15)',
     obstacles: ['METEOR', 'SATELLITE', 'UFO'],
     friction: 0.994,
+    photoUrl: '/images/hage-chap5.jpg',
+    photoTitle: '📸 完全制覇：銀河スーパーサイヤ増毛皇帝！！',
+    photoCaption: '全25ステージ完全制覇！毛根が宇宙のビッグバンを起こし、伝説の銀河皇帝へと覚醒した！！',
+    nextTeaser: '🎊 おめでとう！エンドレス無限滑走モードで限界に挑もう！',
   },
+];
+
+const STAGE_HAIR_EVOLUTION = [
+  { step: 1, icon: '🌱', label: 'Lv.1 奇跡の産毛発芽', desc: 'ツルピカの頭頂部に、希望の産毛が1本ピョコンと生えた！' },
+  { step: 2, icon: '〰️', label: 'Lv.2 黄金バーコード覚醒', desc: '側頭部の毛が伸びて、風になびく芸術的バーコードが完成！' },
+  { step: 3, icon: '🔥', label: 'Lv.3 気合の炎リーゼント', desc: '根性で前髪が逆立ち、迫力満点のリーゼントへ進化！' },
+  { step: 4, icon: '✨', label: 'Lv.4 サラサラ金髪ロング', desc: 'キューティクル全開！風を切るサラサラヘアに到達！' },
+  { step: 5, icon: '👑', label: 'Lv.5 伝説の増毛大王覚醒', desc: 'カツラ大王を撃破！実写ブロマイドが解放されたで！' },
 ];
 
 const ONOMATOPOEIA = ['バチコーン!!', 'スカッ!!', 'ズシャア!!', 'ドゴォォン!!', 'ツルピカッ!!'];
 
 export default function HageringGame() {
-  const [screen, setScreen] = useState('TITLE');
-  const [mode, setMode] = useState('STORY');
+  const [screen, setScreen] = useState<'TITLE' | 'PLAY' | 'RESULT' | 'PHOTO_SURPRISE'>('TITLE');
+  const [mode, setMode] = useState<'STORY' | 'ENDLESS'>('STORY');
   const [chapterIdx, setChapterIdx] = useState(0);
   const [stageNum, setStageNum] = useState(1);
   const [unlockedStage, setUnlockedStage] = useState(1);
@@ -104,28 +132,29 @@ export default function HageringGame() {
   const [targetsLeft, setTargetsLeft] = useState(1);
   const [feverGauge, setFeverGauge] = useState(0);
   const [isFever, setIsFever] = useState(false);
-  const [resultInfo, setResultInfo] = useState({ clear: false, msg: '', bonus: 0 });
+  const [resultInfo, setResultInfo] = useState({ clear: false, msg: '', bonus: 0, justBrake: false });
   const [endlessWave, setEndlessWave] = useState(1);
 
-  const canvasRef = useRef(null);
-  const audioCtxRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const gameRef = useRef({
     width: 360,
     height: 640,
     tick: 0,
-    stone: { x: 180, y: 520, vx: 0, vy: 0, r: 23, state: 'READY', angle: 0, trail: [] },
+    stone: { x: 180, y: 520, vx: 0, vy: 0, r: 23, state: 'READY', angle: 0, trail: [] as { x: number; y: number; alpha: number }[] },
     house: { x: 180, y: 130, baseX: 180, r: 58, moveRange: 0, moveSpeed: 0 },
-    obstacles: [],
-    gimmicks: [],
-    particles: [],
-    confetti: [],
-    comicEffects: [],
+    obstacles: [] as any[],
+    gimmicks: [] as any[],
+    particles: [] as any[],
+    confetti: [] as any[],
+    comicEffects: [] as any[],
     speedLinesTimer: 0,
-    dragStart: null,
-    dragCurrent: null,
-    lastBrushPos: null,
+    dragStart: null as { x: number; y: number } | null,
+    dragCurrent: null as { x: number; y: number } | null,
+    lastBrushPos: null as { x: number; y: number } | null,
     isBraking: false,
+    usedBrakeInHouse: false,
     shake: 0,
     hitStop: 0,
     combo: 0,
@@ -135,7 +164,7 @@ export default function HageringGame() {
     shotsLeft: 3,
     chapterIdx: 0,
     stageNum: 1,
-    mode: 'STORY',
+    mode: 'STORY' as 'STORY' | 'ENDLESS',
     endlessWave: 1,
     soundOn: true,
   });
@@ -164,11 +193,11 @@ export default function HageringGame() {
     }
   }, []);
 
-  const playSound = (type) => {
+  const playSound = (type: string) => {
     if (!gameRef.current.soundOn) return;
     try {
       if (!audioCtxRef.current) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioCtxRef.current = new AudioContext();
       }
       const ctx = audioCtxRef.current;
@@ -180,7 +209,15 @@ export default function HageringGame() {
       gain.connect(ctx.destination);
 
       const now = ctx.currentTime;
-      if (type === 'shoot') {
+      if (type === 'don') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.34);
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'shoot') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(190, now);
         osc.frequency.exponentialRampToValueAtTime(580, now + 0.18);
@@ -241,7 +278,7 @@ export default function HageringGame() {
     } catch (e) {}
   };
 
-  const setupStage = (cIdx, sNum, gameMode = 'STORY', wave = 1) => {
+  const setupStage = (cIdx: number, sNum: number, gameMode: 'STORY' | 'ENDLESS' = 'STORY', wave = 1) => {
     const g = gameRef.current;
     const w = window.innerWidth > 480 ? 420 : window.innerWidth;
     const h = window.innerHeight;
@@ -252,10 +289,10 @@ export default function HageringGame() {
     g.mode = gameMode;
     g.endlessWave = wave;
     g.isBraking = false;
+    g.usedBrakeInHouse = false;
 
     g.stone = { x: w / 2, y: h - 115, vx: 0, vy: 0, r: 23, state: 'READY', angle: 0, trail: [] };
 
-    // サークル（ハウス）の移動設定（ステージが進むほど大きく速く左右に揺れる）
     const levelFactor = gameMode === 'ENDLESS' ? wave : cIdx * 5 + sNum;
     const moveRange = levelFactor === 1 ? 35 : Math.min(w * 0.32, 45 + levelFactor * 4.5);
     const moveSpeed = 0.022 + Math.min(0.045, levelFactor * 0.0022);
@@ -268,8 +305,7 @@ export default function HageringGame() {
       moveSpeed,
     };
 
-    // ギミック床・バンパー配置
-    const gimmicks = [];
+    const gimmicks: any[] = [];
     if (levelFactor >= 2) {
       gimmicks.push({
         type: 'ACCEL',
@@ -297,8 +333,7 @@ export default function HageringGame() {
     }
     g.gimmicks = gimmicks;
 
-    // 障害物＆撃破必須ターゲット生成
-    const obsList = [];
+    const obsList: any[] = [];
     const chap = CHAPTERS[cIdx];
     const count = gameMode === 'ENDLESS' ? Math.min(16, 5 + wave) : 4 + cIdx + sNum;
     const targetQuota = gameMode === 'ENDLESS' ? Math.min(4, 1 + Math.floor(wave / 2)) : Math.min(3, 1 + Math.floor((cIdx + sNum) / 3));
@@ -355,7 +390,7 @@ export default function HageringGame() {
     if (gameMode === 'ENDLESS' && wave === 1) setScore(0);
   };
 
-  const startStoryStage = (cIdx, sNum) => {
+  const startStoryStage = (cIdx: number, sNum: number) => {
     setMode('STORY');
     setChapterIdx(cIdx);
     setStageNum(sNum);
@@ -381,7 +416,8 @@ export default function HageringGame() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let animId;
+    if (!ctx) return;
+    let animId: number;
 
     const handleResize = () => {
       const w = window.innerWidth > 480 ? 420 : window.innerWidth;
@@ -395,7 +431,7 @@ export default function HageringGame() {
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    const spawnParticles = (x, y, color, count = 16) => {
+    const spawnParticles = (x: number, y: number, color: string, count = 16) => {
       const g = gameRef.current;
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
@@ -412,7 +448,7 @@ export default function HageringGame() {
       }
     };
 
-    const spawnConfetti = (x, y, count = 45) => {
+    const spawnConfetti = (x: number, y: number, count = 45) => {
       const g = gameRef.current;
       const colors = ['#facc15', '#f43f5e', '#38bdf8', '#4ade80', '#a855f7'];
       for (let i = 0; i < count; i++) {
@@ -431,7 +467,7 @@ export default function HageringGame() {
       }
     };
 
-    const addComicEffect = (x, y, text, subText, color = '#fde047') => {
+    const addComicEffect = (x: number, y: number, text: string, subText: string, color = '#fde047') => {
       gameRef.current.comicEffects.push({
         x,
         y,
@@ -462,12 +498,10 @@ export default function HageringGame() {
         g.speedLinesTimer -= 1;
       }
 
-      // 1. サークル（ハウス）の左右移動アニメーション
       if (g.house.moveRange > 0) {
         g.house.x = g.house.baseX + Math.sin(g.tick * g.house.moveSpeed) * g.house.moveRange;
       }
 
-      // 2. パトロールする障害物の左右移動
       g.obstacles.forEach((obs) => {
         if (!obs.blasted && obs.vx !== 0) {
           obs.x += obs.vx;
@@ -487,18 +521,22 @@ export default function HageringGame() {
         st.x += st.vx;
         st.y += st.vy;
 
-        // 長押し急ブレーキ適用
         const currentFriction = g.isBraking ? 0.88 : chap.friction;
         st.vx *= currentFriction;
         st.vy *= currentFriction;
         st.angle += Math.hypot(st.vx, st.vy) * 0.045;
+
+        // サークル内でブレーキを使ったかを記録（神業ピタ止めボーナス用）
+        const distToHouseNow = Math.hypot(st.x - g.house.x, st.y - g.house.y);
+        if (g.isBraking && distToHouseNow <= g.house.r + st.r * 0.35) {
+          g.usedBrakeInHouse = true;
+        }
 
         if (g.isBraking && g.tick % 4 === 0) {
           playSound('brake');
           spawnParticles(st.x, st.y + 14, '#ef4444', 3);
         }
 
-        // ギミック床＆バンパー判定
         g.gimmicks.forEach((gm) => {
           if (gm.type === 'ACCEL') {
             if (Math.abs(st.x - gm.x) < gm.w / 2 && Math.abs(st.y - gm.y) < gm.h / 2) {
@@ -524,7 +562,6 @@ export default function HageringGame() {
           }
         });
 
-        // 壁バウンド
         if (st.x - st.r < 14) {
           st.x = 14 + st.r;
           st.vx = Math.abs(st.vx) * 0.85;
@@ -539,7 +576,6 @@ export default function HageringGame() {
           st.vy = Math.abs(st.vy) * 0.75;
         }
 
-        // 障害物衝突判定
         g.obstacles.forEach((obs) => {
           if (obs.blasted) return;
           const dx = obs.x - st.x;
@@ -596,7 +632,6 @@ export default function HageringGame() {
           }
         });
 
-        // 停止判定
         const speed = Math.hypot(st.vx, st.vy);
         if (speed < 0.35 || st.y > g.height + 40) {
           st.vx = 0;
@@ -610,12 +645,19 @@ export default function HageringGame() {
           const inHouse = distToHouse <= g.house.r + st.r * 0.35;
 
           if (inHouse && remainTargets === 0) {
-            const centerBonus = Math.round(Math.max(300, (1 - distToHouse / g.house.r) * 1500));
+            const justBrakeBonus = g.usedBrakeInHouse ? 1000 : 0;
+            const centerBonus = Math.round(Math.max(300, (1 - distToHouse / g.house.r) * 1500)) + justBrakeBonus;
             g.score += centerBonus;
             setScore(g.score);
             playSound('clear');
-            spawnConfetti(g.house.x, g.house.y, 55);
-            addComicEffect(g.house.x, g.house.y, 'ナイスイン!!', `BONUS +${centerBonus}`, '#4ade80');
+            spawnConfetti(g.house.x, g.house.y, 65);
+            addComicEffect(
+              g.house.x,
+              g.house.y,
+              g.usedBrakeInHouse ? '神業ピタ止め!!' : 'ナイスイン!!',
+              `BONUS +${centerBonus}`,
+              '#4ade80'
+            );
 
             setTimeout(() => {
               if (g.mode === 'ENDLESS') {
@@ -637,8 +679,13 @@ export default function HageringGame() {
                 }
                 setResultInfo({
                   clear: true,
-                  msg: distToHouse < 20 ? 'ど真ん中！神業ツルピカショット！' : '標的撃破＆見事ハウスイン！',
+                  msg: g.usedBrakeInHouse
+                    ? '✨神業ピタ止め炸裂！完璧なブレーキ制御や！'
+                    : distToHouse < 20
+                    ? 'ど真ん中！神業ツルピカショット！'
+                    : '標的撃破＆見事ハウスイン！',
                   bonus: centerBonus,
+                  justBrake: g.usedBrakeInHouse,
                 });
                 setScreen('RESULT');
               }
@@ -657,6 +704,7 @@ export default function HageringGame() {
               setTimeout(() => {
                 g.stone = { x: g.width / 2, y: g.height - 115, vx: 0, vy: 0, r: 23, state: 'READY', angle: 0, trail: [] };
                 g.isFever = false;
+                g.usedBrakeInHouse = false;
                 setIsFever(false);
               }, 650);
             } else {
@@ -669,6 +717,7 @@ export default function HageringGame() {
                   clear: false,
                   msg: remainTargets > 0 ? '赤枠の「TARGET」を全部倒してからゴールや！' : '動くサークルにピタッと止めろ！',
                   bonus: 0,
+                  justBrake: false,
                 });
                 setScreen('RESULT');
               }, 800);
@@ -735,7 +784,7 @@ export default function HageringGame() {
       const isPulling = st.state === 'READY' && g.dragStart && g.dragCurrent;
       let pullDx = 0;
       let pullDy = 0;
-      if (isPulling) {
+      if (isPulling && g.dragStart && g.dragCurrent) {
         pullDx = g.dragStart.x - g.dragCurrent.x;
         pullDy = g.dragStart.y - g.dragCurrent.y;
         const pullX = st.x - pullDx * 0.45;
@@ -761,7 +810,7 @@ export default function HageringGame() {
         ctx.stroke();
       }
 
-      drawHeroStone(ctx, st, isPulling, pullDx, pullDy, g.isFever, g.isBraking, g.tick);
+      drawHeroStone(ctx, st, Boolean(isPulling), pullDx, pullDy, g.isFever, g.isBraking, g.tick);
 
       if (st.state === 'MOVING') {
         ctx.fillStyle = '#92400e';
@@ -805,16 +854,17 @@ export default function HageringGame() {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
     };
-  }, [screen]);
+  }, [screen, unlockedStage, bestScore]);
 
-  const getPos = (e) => {
+  const getPos = (e: any) => {
+    if (!canvasRef.current) return { x: 0, y: 0 };
     const rect = canvasRef.current.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     return { x: clientX - rect.left, y: clientY - rect.top };
   };
 
-  const onPointerDown = (e) => {
+  const onPointerDown = (e: any) => {
     const g = gameRef.current;
     const pos = getPos(e);
     if (g.stone.state === 'READY') {
@@ -822,11 +872,11 @@ export default function HageringGame() {
       g.dragCurrent = pos;
     } else if (g.stone.state === 'MOVING') {
       g.lastBrushPos = pos;
-      g.isBraking = true; // タッチ押下中は急ブレーキ発動
+      g.isBraking = true;
     }
   };
 
-  const onPointerMove = (e) => {
+  const onPointerMove = (e: any) => {
     const g = gameRef.current;
     const pos = getPos(e);
     if (g.stone.state === 'READY' && g.dragStart) {
@@ -834,11 +884,10 @@ export default function HageringGame() {
     } else if (g.stone.state === 'MOVING' && g.lastBrushPos) {
       const dx = pos.x - g.lastBrushPos.x;
       const dist = Math.hypot(dx, pos.y - g.lastBrushPos.y);
-      // 指を動かしてコスコスしている間はブレーキ解除＆控えめな微調整
       if (dist > 8) {
         g.isBraking = false;
         g.stone.vy -= 0.08;
-        g.stone.vx += dx * 0.0065; // 横曲げ補正を控えめに調整
+        g.stone.vx += dx * 0.0065;
         g.lastBrushPos = pos;
         playSound('brush');
         g.particles.push({
@@ -885,6 +934,7 @@ export default function HageringGame() {
 
   const currentChap = CHAPTERS[chapterIdx];
   const currentStageTitle = currentChap.stageTitles[stageNum - 1] || `${chapterIdx + 1}-${stageNum}`;
+  const hairStepInfo = STAGE_HAIR_EVOLUTION[Math.min(4, stageNum - 1)];
 
   if (screen === 'PLAY') {
     return (
@@ -932,6 +982,162 @@ export default function HageringGame() {
 
   return (
     <div style={styles.pageBg}>
+      <style>{`
+        @keyframes photo-slam-hage {
+          0% { transform: scale(2.0) rotate(-3deg); opacity: 0; }
+          60% { transform: scale(0.95) rotate(1deg); opacity: 1; }
+          80% { transform: scale(1.02) rotate(-0.5deg); opacity: 1; }
+          100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-photo-slam-hage {
+          animation: photo-slam-hage 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+      `}</style>
+
+      {/* 📸 章クリア後サプライズ：実写増毛オヤジがドン！と飛び出す画面 */}
+      {screen === 'PHOTO_SURPRISE' && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 60,
+            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '14px',
+          }}
+        >
+          <div
+            className="animate-photo-slam-hage"
+            style={{
+              width: '100%',
+              maxWidth: '400px',
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              border: '4px solid #f59e0b',
+              overflow: 'hidden',
+              boxShadow: '0 14px 36px rgba(0,0,0,0.6)',
+            }}
+          >
+            <div
+              style={{
+                background: 'linear-gradient(90deg, #b45309, #d97706)',
+                color: '#ffffff',
+                padding: '12px 14px',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                style={{
+                  display: 'inline-block',
+                  backgroundColor: '#fef08a',
+                  color: '#78350f',
+                  fontSize: '10px',
+                  fontWeight: '900',
+                  padding: '2px 10px',
+                  borderRadius: '999px',
+                  marginBottom: '4px',
+                }}
+              >
+                {currentChap.shortName} 完全制覇ブロマイド
+              </div>
+              <div style={{ fontSize: '17px', fontWeight: '900' }}>{currentChap.photoTitle}</div>
+            </div>
+
+            <div style={{ padding: '12px', backgroundColor: '#fffbeb' }}>
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                  border: '3px solid #ffffff',
+                  boxShadow: '0 6px 18px rgba(0,0,0,0.25)',
+                  backgroundColor: '#1e293b',
+                }}
+              >
+                <img
+                  src={currentChap.photoUrl}
+                  alt={currentChap.photoTitle}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '8px',
+                    left: '8px',
+                    backgroundColor: '#dc2626',
+                    color: '#ffffff',
+                    fontSize: '11px',
+                    fontWeight: '900',
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    transform: 'rotate(-4deg)',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+                  }}
+                >
+                  増毛進化!!
+                </span>
+              </div>
+
+              <p
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: '#1e293b',
+                  lineHeight: '1.5',
+                  margin: '10px 4px 8px',
+                  textAlign: 'center',
+                }}
+              >
+                {currentChap.photoCaption}
+              </p>
+
+              <div
+                style={{
+                  backgroundColor: '#fef3c7',
+                  border: '1.5px solid #f59e0b',
+                  borderRadius: '10px',
+                  padding: '8px 10px',
+                  fontSize: '11px',
+                  fontWeight: '900',
+                  color: '#92400e',
+                  textAlign: 'center',
+                  marginBottom: '10px',
+                }}
+              >
+                {currentChap.nextTeaser}
+              </div>
+
+              {chapterIdx < 4 ? (
+                <button
+                  onClick={() => startStoryStage(chapterIdx + 1, 1)}
+                  style={styles.startOrangeBtn}
+                >
+                  第{chapterIdx + 2}章へ突入する！ →
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    setScreen('TITLE');
+                    startEndless();
+                  }}
+                  style={styles.startOrangeBtn}
+                >
+                  ∞ エンドレス無限滑走へ挑む！ →
+                </button>
+              )}
+
+              <button onClick={shareToLine} style={{ ...styles.lineGreenBtn, marginBottom: '4px' }}>
+                💬 この衝撃画像を友達にLINEで自慢する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div style={styles.handheldBody}>
         <div style={styles.topStatusRow}>
           <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#475569' }}>{currentChap.name}</span>
@@ -1055,53 +1261,105 @@ export default function HageringGame() {
                       </button>
                     ))}
                   </div>
-                  <button
-                    onClick={() => {
-                      setUnlockedStage(25);
-                      localStorage.setItem('hagering_unlocked', '25');
-                    }}
-                    style={styles.debugAllClearBtn}
-                  >
-                    全章クリア済みにする
-                  </button>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      onClick={() => {
+                        setUnlockedStage(25);
+                        localStorage.setItem('hagering_unlocked', '25');
+                      }}
+                      style={{ ...styles.debugAllClearBtn, flex: 1 }}
+                    >
+                      全章解放
+                    </button>
+                    <button
+                      onClick={() => {
+                        playSound('don');
+                        setScreen('PHOTO_SURPRISE');
+                      }}
+                      style={{ ...styles.debugAllClearBtn, flex: 1, backgroundColor: '#15803d' }}
+                    >
+                      📸実写ドン確認
+                    </button>
+                  </div>
                 </div>
               )}
             </>
           )}
 
           {screen === 'RESULT' && (
-            <div style={{ textAlign: 'center', padding: '10px 4px' }}>
-              <HageOyajiSvg mood={resultInfo.clear ? 'happy' : 'pull'} size={96} />
+            <div style={{ textAlign: 'center', padding: '6px 4px' }}>
+              <HageOyajiSvg mood={resultInfo.clear ? (stageNum >= 4 ? 'fever' : 'happy') : 'pull'} size={86} />
               <div
                 style={{
-                  fontSize: '24px',
+                  fontSize: '23px',
                   fontWeight: '900',
                   color: resultInfo.clear ? '#16a34a' : '#dc2626',
-                  marginTop: '6px',
+                  marginTop: '4px',
                 }}
               >
                 {resultInfo.clear ? 'ステージ達成！お見事！' : '惜しい！挑戦失敗！'}
               </div>
-              <p style={{ fontSize: '12px', color: '#475569', margin: '6px 0 12px' }}>{resultInfo.msg}</p>
+              <p style={{ fontSize: '12px', color: '#475569', margin: '4px 0 10px', fontWeight: 'bold' }}>
+                {resultInfo.msg}
+              </p>
+
+              {/* 🌱 発毛・増毛5段階進化ゲージ */}
+              {resultInfo.clear && (
+                <div
+                  style={{
+                    background: 'linear-gradient(180deg, #fefce8, #fef3c7)',
+                    border: '2px solid #f59e0b',
+                    borderRadius: '14px',
+                    padding: '10px',
+                    marginBottom: '10px',
+                  }}
+                >
+                  <div style={{ fontSize: '11px', fontWeight: '900', color: '#b45309', marginBottom: '6px' }}>
+                    {hairStepInfo.icon} 発毛進化度：{stageNum} / 5 段階目！
+                  </div>
+                  <div style={{ display: 'flex', gap: '4px', marginBottom: '6px' }}>
+                    {[1, 2, 3, 4, 5].map((lvl) => (
+                      <div
+                        key={lvl}
+                        style={{
+                          flex: 1,
+                          height: '8px',
+                          borderRadius: '999px',
+                          backgroundColor: lvl <= stageNum ? '#f59e0b' : '#e2e8f0',
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <div style={{ fontSize: '13px', fontWeight: '900', color: '#78350f' }}>
+                    {hairStepInfo.label}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
+                    {hairStepInfo.desc}
+                  </div>
+                </div>
+              )}
 
               <div style={styles.resultScoreBox}>
                 <div style={{ fontSize: '11px', color: '#92400e', fontWeight: 'bold' }}>今回獲得スコア</div>
-                <div style={{ fontSize: '28px', fontWeight: '900', color: '#d97706' }}>
+                <div style={{ fontSize: '26px', fontWeight: '900', color: '#d97706' }}>
                   {score.toLocaleString()}pt
                 </div>
               </div>
 
-              {resultInfo.clear && chapterIdx * 5 + stageNum < 25 && (
+              {resultInfo.clear && (
                 <button
                   onClick={() => {
-                    const nextG = chapterIdx * 5 + stageNum + 1;
-                    const nextC = Math.floor((nextG - 1) / 5);
-                    const nextS = ((nextG - 1) % 5) + 1;
-                    startStoryStage(nextC, nextS);
+                    if (stageNum === 5) {
+                      // 章ボス撃破時は「実写増毛オヤジがドン！」へ突入
+                      playSound('don');
+                      setScreen('PHOTO_SURPRISE');
+                    } else {
+                      startStoryStage(chapterIdx, stageNum + 1);
+                    }
                   }}
                   style={styles.startOrangeBtn}
                 >
-                  次のステージへ進む！ →
+                  {stageNum === 5 ? '📸 増毛の奇跡（実写）を見る！ →' : '次のステージへ進む！ →'}
                 </button>
               )}
 
@@ -1140,14 +1398,18 @@ export default function HageringGame() {
 
       <div style={styles.seriesNavCard}>
         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>🎮 SUN ミニゲームシリーズ</span>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <a href="https://okura-tataki.vercel.app/" target="_blank" rel="noopener noreferrer" style={styles.seriesAnchor}>
-            第1弾『オクラたたき』
-          </a>
-          <a href="https://bin-ball.vercel.app/" target="_blank" rel="noopener noreferrer" style={styles.seriesAnchor}>
-            第2弾『びんぼ～る』
-          </a>
-        </div>
+        <a
+          href="https://minigames.vercel.app/"
+          style={{
+            ...styles.seriesAnchor,
+            backgroundColor: '#fef3c7',
+            borderColor: '#f59e0b',
+            color: '#b45309',
+            padding: '7px 16px',
+          }}
+        >
+          SUN ミニゲーム広場（他のゲームも遊ぶ） ▶
+        </a>
       </div>
 
       <div style={styles.footerLinks}>
@@ -1179,10 +1441,10 @@ export default function HageringGame() {
 
             <div style={styles.guideSection}>
               <div style={{ fontWeight: 'bold', fontSize: '13px', color: '#1e293b', marginBottom: '4px' }}>
-                ② 長押し急ブレーキ＆コスコス微調整！
+                ② 長押し急ブレーキ＆神業ピタ止めボーナス！
               </div>
               <p style={{ fontSize: '12px', color: '#475569', lineHeight: '1.5' }}>
-                滑走中に画面を<strong>長押し</strong>すると踏ん張って急ブレーキ！指で軽くこすると軌道微調整もできるで！
+                滑走中にサークル内で<strong>長押し急ブレーキ</strong>をかけてピタッと止めると<strong>「神業ピタ止め +1,000pt」</strong>炸裂！
               </p>
             </div>
 
@@ -1207,7 +1469,7 @@ export default function HageringGame() {
   );
 }
 
-const styles = {
+const styles: { [key: string]: React.CSSProperties } = {
   pageBg: {
     minHeight: '100vh',
     width: '100%',
@@ -1393,7 +1655,6 @@ const styles = {
     cursor: 'pointer',
   },
   debugAllClearBtn: {
-    width: '100%',
     padding: '8px',
     backgroundColor: '#b45309',
     color: '#ffffff',

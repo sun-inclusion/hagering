@@ -1445,7 +1445,7 @@ export default function HageringGame() {
       <div style={styles.seriesNavCard}>
         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>🎮 SUN ミニゲームシリーズ</span>
         <a
-          href="https://minigames.vercel.app/"
+          href="https://sun-minigames.vercel.app/"
           style={{
             ...styles.seriesAnchor,
             backgroundColor: '#fef3c7',

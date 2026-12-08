@@ -193,6 +193,20 @@ export default function HageringGame() {
     }
   }, []);
 
+  // 忍者AdMax 広告スクリプトの動的挿入（タイトル・リザルト画面復帰時にも対応）
+  useEffect(() => {
+    if (screen === 'PLAY') return;
+    const slot = document.getElementById('ad-banner-slot');
+    if (!slot) return;
+    if (slot.querySelector('script')) return;
+
+    slot.innerHTML = '';
+    const script = document.createElement('script');
+    script.src = 'https://adm.shinobi.jp/s/3cd1205cf0c5a1d17195c614c7fc7925';
+    script.async = true;
+    slot.appendChild(script);
+  }, [screen]);
+
   const playSound = (type) => {
     if (!gameRef.current.soundOn) return;
     try {
@@ -1433,14 +1447,7 @@ export default function HageringGame() {
         </div>
       </div>
 
-      <div id="ad-banner-slot" style={styles.adBannerBox}>
-        <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#64748b' }}>
-          SPONSORED LINK / 広告スペース
-        </div>
-        <div style={{ fontSize: '10px', color: '#94a3b8' }}>
-          （ここに無料広告バナーコードを配置できます）
-        </div>
-      </div>
+      <div id="ad-banner-slot" style={styles.adBannerBox} />
 
       <div style={styles.seriesNavCard}>
         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>🎮 SUN ミニゲームシリーズ</span>
@@ -1719,12 +1726,15 @@ const styles = {
   adBannerBox: {
     width: '100%',
     maxWidth: '400px',
+    minHeight: '50px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#ffffff',
-    border: '1.5px dashed #cbd5e1',
     borderRadius: '12px',
-    padding: '10px',
-    textAlign: 'center',
+    padding: '6px',
     marginTop: '10px',
+    overflow: 'hidden',
   },
   seriesNavCard: {
     width: '100%',

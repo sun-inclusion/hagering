@@ -193,20 +193,6 @@ export default function HageringGame() {
     }
   }, []);
 
-  // 忍者AdMax 広告スクリプトの動的挿入（タイトル・リザルト画面復帰時にも対応）
-  useEffect(() => {
-    if (screen === 'PLAY') return;
-    const slot = document.getElementById('ad-banner-slot');
-    if (!slot) return;
-    if (slot.querySelector('script')) return;
-
-    slot.innerHTML = '';
-    const script = document.createElement('script');
-    script.src = 'https://adm.shinobi.jp/s/3cd1205cf0c5a1d17195c614c7fc7925';
-    script.async = true;
-    slot.appendChild(script);
-  }, [screen]);
-
   const playSound = (type) => {
     if (!gameRef.current.soundOn) return;
     try {
@@ -218,8 +204,7 @@ export default function HageringGame() {
       if (ctx.state === 'suspended') ctx.resume();
 
       const now = ctx.currentTime;
-      if (type === 'dedeen') {
-        // 衝撃の「デ・デ・デ・デーーーン！！」演出音
+      if (type === 'don') {
         const notes = [
           { freq: 110, time: 0, dur: 0.12 },
           { freq: 110, time: 0.13, dur: 0.12 },
@@ -707,8 +692,7 @@ export default function HageringGame() {
                 }
 
                 if (g.stageNum === 5) {
-                  // 💥 章ボス撃破時はボタンを挟まず直接「デデーン！」と実写オヤジが飛び出す！
-                  playSound('dedeen');
+                  playSound('don');
                   setScreen('PHOTO_SURPRISE');
                 } else {
                   setResultInfo({
@@ -1037,7 +1021,7 @@ export default function HageringGame() {
         }
       `}</style>
 
-      {/* 💥 章クリア直撃サプライズ：デデーン！と実写増毛オヤジが飛び出す画面 */}
+      {/* 章クリア直撃サプライズ：デデーン！と実写増毛オヤジが飛び出す画面 */}
       {screen === 'PHOTO_SURPRISE' && (
         <div
           style={{
@@ -1051,7 +1035,6 @@ export default function HageringGame() {
             padding: '14px',
           }}
         >
-          {/* 出現瞬間の白フラッシュ */}
           <div
             className="animate-screen-flash"
             style={{
@@ -1137,7 +1120,6 @@ export default function HageringGame() {
                 </span>
               </div>
 
-              {/* AI生成注釈 */}
               <div
                 style={{
                   fontSize: '9px',
@@ -1371,7 +1353,7 @@ export default function HageringGame() {
                 {resultInfo.msg}
               </p>
 
-              {/* 🌱 発毛・増毛5段階進化ゲージ */}
+              {/* 発毛・増毛5段階進化ゲージ */}
               {resultInfo.clear && (
                 <div
                   style={{
@@ -1447,6 +1429,7 @@ export default function HageringGame() {
         </div>
       </div>
 
+      {/* 忍者AdMax 広告バナー設置枠（iframe単一描画で安全表示） */}
       <div id="ad-banner-slot" style={styles.adBannerBox}>
         <iframe
           title="admax-banner"
@@ -1461,10 +1444,15 @@ export default function HageringGame() {
         />
       </div>
 
+      {/* SUN ミニゲーム広場への遷移リンク */}
       <div style={styles.seriesNavCard}>
         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>🎮 SUN ミニゲームシリーズ</span>
         <a
           href="https://sun-minigames.vercel.app/"
+          onClick={(e) => {
+            e.preventDefault();
+            window.location.href = 'https://sun-minigames.vercel.app/';
+          }}
           style={{
             ...styles.seriesAnchor,
             backgroundColor: '#fef3c7',

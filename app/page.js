@@ -1447,7 +1447,19 @@ export default function HageringGame() {
         </div>
       </div>
 
-      <div id="ad-banner-slot" style={styles.adBannerBox} />
+      <div id="ad-banner-slot" style={styles.adBannerBox}>
+        <iframe
+          title="admax-banner"
+          srcDoc={`<!DOCTYPE html><html><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:#ffffff;"><script src="https://adm.shinobi.jp/s/3cd1205cf0c5a1d17195c614c7fc7925"></script></body></html>`}
+          style={{
+            width: '320px',
+            height: '50px',
+            border: 'none',
+            overflow: 'hidden',
+          }}
+          scrolling="no"
+        />
+      </div>
 
       <div style={styles.seriesNavCard}>
         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>🎮 SUN ミニゲームシリーズ</span>
